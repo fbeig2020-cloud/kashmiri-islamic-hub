@@ -3,13 +3,13 @@
   "project": "Kashmiri Islamic Hub",
   "totals": {
     "stories_total": 14,
-    "stories_verified": 0,
-    "stories_submitted": 1,
-    "stories_in_progress": 0,
-    "stories_not_started": 13,
+    "stories_verified": 4,
+    "stories_submitted": 0,
+    "stories_in_progress": 10,
+    "stories_not_started": 0,
     "criteria_total": 44,
-    "criteria_passed": 3,
-    "points_awarded": 1489
+    "criteria_passed": 11,
+    "points_awarded": 228
   },
   "stories": [
     {
@@ -48,18 +48,15 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "submitted",
-        "criteria_passed": 3,
+        "state": "verified",
+        "criteria_passed": 5,
         "criteria_total": 5,
-        "verified_at": null,
+        "verified_at": "2026-11-10T00:22:14.174Z",
         "commit_sha": "9b3c23f59830317f8f6aa1787124b0cee758951e",
         "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/9b3c23f59830317f8f6aa1787124b0cee758951e",
         "commit_at": "2026-11-09T23:39:12Z",
-        "points_awarded": 153,
-        "outstanding": [
-          "Given the Command Center, when any tab renders, then .colaberry/plan.json and .colaberry/progress.json are both committed in this repo and every tab reads its content from them at runtime rather than from hard-coded values.",
-          "Given the Command Center, when any tab is shown, then .colaberry/manifest.json is committed in this repo and every tab shows how old that data is and warns when the age exceeds a week."
-        ]
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -101,19 +98,15 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
-        "criteria_passed": 0,
+        "state": "verified",
+        "criteria_passed": 3,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
-        "commit_at": null,
-        "points_awarded": 153,
-        "outstanding": [
-          "Given the AI system, when prompted, then it generates a list of video ideas.",
-          "Given an inappropriate idea, when flagged, then it is removed from the list.",
-          "Trust: All generated ideas are logged for review."
-        ]
+        "verified_at": "2026-11-12T01:09:02.350Z",
+        "commit_sha": "55945289e47ce6c57d41522d5029d944868ce683",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/55945289e47ce6c57d41522d5029d944868ce683",
+        "commit_at": "2026-11-12T00:07:14Z",
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -153,19 +146,15 @@
       "notes": "Scripts come from a stub generator, not a real AI model; no API key or network call exists yet.",
       "updated_at": null,
       "verification": {
-        "state": "not_started",
-        "criteria_passed": 0,
+        "state": "verified",
+        "criteria_passed": 3,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
-        "commit_at": null,
-        "points_awarded": 153,
-        "outstanding": [
-          "Given a video idea, when processed, then the system generates a script.",
-          "Given an incomplete script, when reviewed, then it is flagged for human completion.",
-          "Trust: All scripts are logged for review."
-        ]
+        "verified_at": "2026-11-19T23:45:42.114Z",
+        "commit_sha": "06b766f2bbe43d3e864854a053967ddfe0c10b75",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/06b766f2bbe43d3e864854a053967ddfe0c10b75",
+        "commit_at": "2026-11-19T23:43:43Z",
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -202,19 +191,15 @@
       "notes": "Uncertain means a STORY-002 rule matched (pattern checks), not an AI confidence score; scripts come from a stub. Review is by command line with a typed-in reviewer name and no login. Refused attempts are not logged.",
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "verified",
         "criteria_passed": 0,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
+        "verified_at": "2026-11-26T01:49:44.322Z",
+        "commit_sha": "d27963874555ec190c15ff9df40bec1d574a4fb7",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/d27963874555ec190c15ff9df40bec1d574a4fb7",
         "commit_at": null,
-        "points_awarded": 153,
-        "outstanding": [
-          "Given a generated script, when uncertain, then it is flagged for review.",
-          "Given a flagged item, when reviewed, then it is either approved or rejected.",
-          "Trust: All flagged items are logged with reviewer actions."
-        ]
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -240,14 +225,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 153,
+        "points_awarded": null,
         "outstanding": [
           "Given a script, when processed, then the system produces educational content.",
           "Given incorrect content, when reviewed, then it is flagged for correction.",
@@ -278,14 +263,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 153,
+        "points_awarded": null,
         "outstanding": [
           "Given a video, when processed, then the system generates subtitles.",
           "Given incorrect subtitles, when reviewed, then they are flagged for correction.",
@@ -316,14 +301,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 153,
+        "points_awarded": null,
         "outstanding": [
           "Given a video, when processed, then the system generates a thumbnail.",
           "Given an inappropriate thumbnail, when reviewed, then it is flagged for redesign.",
@@ -354,14 +339,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 153,
+        "points_awarded": null,
         "outstanding": [
           "Given a completed video, when ready, then it is uploaded to YouTube.",
           "Given a failed upload, when retried, then it succeeds or logs an error.",
@@ -392,14 +377,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 53,
+        "points_awarded": null,
         "outstanding": [
           "Given audience data, when analyzed, then the system provides insights.",
           "Given incorrect insights, when reviewed, then they are flagged for correction.",
@@ -430,14 +415,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 53,
+        "points_awarded": null,
         "outstanding": [
           "Given video data, when monitored, then the system provides performance metrics.",
           "Given incorrect metrics, when reviewed, then they are flagged for correction.",
@@ -468,7 +453,7 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
@@ -506,14 +491,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 53,
+        "points_awarded": null,
         "outstanding": [
           "Given audience data, when analyzed, then the system suggests subscriber growth strategies.",
           "Given ineffective strategies, when reviewed, then they are flagged for revision.",
@@ -544,14 +529,14 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 53,
+        "points_awarded": null,
         "outstanding": [
           "Given the platform, when fully integrated, then all features work seamlessly.",
           "Given integration issues, when identified, then they are flagged for correction.",
@@ -566,30 +551,42 @@
       "criteria": [
         {
           "text": "Given a new video script is generated, When it is flagged for review, Then it must be approved by a content manager before publication.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Given a video script is approved, When it is published, Then an entry is created in the audit log with the approval details.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Trust: Given a video script is flagged, When it is approved or rejected, Then the action is recorded in the audit trail.",
-          "passed": false
+          "passed": true
         }
       ],
-      "files_touched": [],
-      "tests_added": [],
-      "notes": null,
+      "files_touched": [
+        "src/scripts/audit_log.py",
+        "src/scripts/review_queue.py",
+        "src/scripts/publisher.py",
+        "config/content_managers.example.json",
+        "scripts/publish_script.py",
+        "scripts/demo_story_013.py"
+      ],
+      "tests_added": [
+        "tests/test_script_audit_log.py",
+        "tests/test_script_audit_wiring.py",
+        "tests/test_script_publisher.py",
+        "tests/test_publish_cli.py"
+      ],
+      "notes": "Publishing is a local record only; YouTube is STORY-007. The audit log is a JSON-lines file. Content managers are names on a list in a git-ignored file, not a login. A non-manager can approve, but that script cannot be published. The script maker is a stub, not real AI.",
       "updated_at": null,
       "verification": {
-        "state": "not_started",
+        "state": "in_progress",
         "criteria_passed": 0,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
-        "points_awarded": 53,
+        "points_awarded": null,
         "outstanding": [
           "Given a new video script is generated, When it is flagged for review, Then it must be approved by a content manager before publication.",
           "Given a video script is approved, When it is published, Then an entry is created in the audit log with the approval details.",
