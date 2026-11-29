@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1",
+  "projectId": "79a40256-4202-4f94-ab78-756a4cff08e4",
+  "storyId": "STORY-013",
+  "projectTruthBaseRevision": 1,
+  "observedAt": "2026-11-29T15:43:55Z",
+  "sourceCommitSha": "17dd32c6fe69caffa608d2c40c52d237cb129e81",
+  "factProposals": [
+    {
+      "dimension": "approval_points",
+      "value": "A flagged script can be published only if it has a stored approval for the same text, the audit log holds its approval request and that approval, and the approver's name is on the content manager list. The publisher does not need to be on the list. Scripts that were not flagged cannot be published.",
+      "evidence": "src/scripts/publisher.py, tests/test_script_publisher.py"
+    },
+    {
+      "dimension": "human_only_decisions",
+      "value": "The publish step never approves or rejects anything. It publishes only a script that already has an approval stored by the review step under a reviewer's name.",
+      "evidence": "src/scripts/publisher.py, src/scripts/review_queue.py, tests/test_script_publisher.py"
+    },
+    {
+      "dimension": "security_context",
+      "value": "There is no login. The content manager check compares a typed name with a list in data/content_managers.json, which git ignores; the committed example holds made-up names. If the list is missing, unreadable or empty, nothing can be published.",
+      "evidence": "src/scripts/publisher.py, config/content_managers.example.json, .gitignore, tests/test_script_publisher.py"
+    },
+    {
+      "dimension": "security_context",
+      "value": "The audit log is append-only because the code only adds lines. The file itself is not protected against editing by hand.",
+      "evidence": "src/scripts/audit_log.py"
+    },
+    {
+      "dimension": "systems",
+      "value": "An audit trail in data/audit_log.jsonl records approval requests, approvals, rejections and publications. A missing request or decision entry is filled in from the saved logs the next time the review queue is used.",
+      "evidence": "src/scripts/audit_log.py, src/scripts/review_queue.py, tests/test_script_audit_log.py, tests/test_script_audit_wiring.py"
+    },
+    {
+      "dimension": "systems",
+      "value": "Publishing is run from a command line script and only writes a local audit entry. No external system is called, including YouTube.",
+      "evidence": "scripts/publish_script.py, src/scripts/publisher.py, tests/test_publish_cli.py"
+    }
+  ],
+  "decisions": [
+    {
+      "statement": "Keep the audit log as a JSON-lines file (data/audit_log.jsonl), not a database table.",
+      "rationale": "The project has no database, and the project owner confirmed the file approach; it follows the same pattern as the other logs.",
+      "evidence": "src/scripts/audit_log.py, tests/test_script_audit_log.py"
+    },
+    {
+      "statement": "Treat 'content manager' as a name checked against a list in a git-ignored file, data/content_managers.json.",
+      "rationale": "There is no login, and the repository is public, so real names are kept out of it.",
+      "evidence": "src/scripts/publisher.py, config/content_managers.example.json, .gitignore"
+    },
+    {
+      "statement": "Make 'publish' a local record only: the 'published' audit entry is the whole record.",
+      "rationale": "YouTube distribution belongs to STORY-007.",
+      "evidence": "src/scripts/publisher.py, tests/test_script_publisher.py"
+    },
+    {
+      "statement": "Publish only scripts that were flagged and then approved.",
+      "rationale": "The project owner confirmed that unflagged drafts cannot be published.",
+      "evidence": "src/scripts/publisher.py, tests/test_script_publisher.py"
+    },
+    {
+      "statement": "Write one approval request entry per script text; the first flag line wins.",
+      "rationale": "Two flag lines with different reasons produced conflicting audit entries that stopped all listing and reviewing.",
+      "evidence": "src/scripts/review_queue.py, tests/test_script_audit_wiring.py"
+    }
+  ],
+  "limitations": [
+    {
+      "statement": "Reviewer, approver and publisher are typed names, not a login, so they prove nothing about who acted.",
+      "evidence": "src/scripts/publisher.py, scripts/publish_script.py"
+    },
+    {
+      "statement": "Someone who is not a content manager can approve a script. The decision is final, so that script cannot be published unless the name is added to the list.",
+      "evidence": "src/scripts/publisher.py, src/scripts/actions.py, scripts/demo_story_013.py, tests/test_script_publisher.py"
+    },
+    {
+      "statement": "Refused publish attempts are not recorded in the audit log.",
+      "evidence": "src/scripts/publisher.py, tests/test_script_publisher.py"
+    },
+    {
+      "statement": "Two processes writing at once can still log two flag lines for one script. Preventing it needs locking in src/scripts/log.py, a STORY-002 file.",
+      "evidence": "src/scripts/log.py, src/scripts/review_queue.py, tests/test_script_audit_wiring.py"
+    },
+    {
+      "statement": "When one script text has two flag lines, the audit entry keeps the first line's reasons while the reviewer sees the last line's.",
+      "evidence": "src/scripts/review_queue.py, tests/test_script_audit_wiring.py"
+    },
+    {
+      "statement": "The logs support one writer at a time; two publishes at the same moment could write two entries.",
+      "evidence": "src/scripts/audit_log.py, src/scripts/publisher.py"
+    },
+    {
+      "statement": "Approval request entries are written when the review queue is next used, not at the moment a script is flagged. The entry carries the flag line's time.",
+      "evidence": "src/scripts/review_queue.py, tests/test_script_audit_wiring.py"
+    },
+    {
+      "statement": "An audit entry with no matching flag or decision is not detected.",
+      "evidence": "src/scripts/review_queue.py"
+    },
+    {
+      "statement": "A full disk, or an audit file that cannot be created, is only found after the decision is saved. The error says so and the audit entry is filled in later.",
+      "evidence": "src/scripts/review_queue.py (KNOWN LIMITS in the docstring)"
+    }
+  ],
+  "demonstrationEvidence": [
+    { "kind": "test", "ref": "tests/test_script_audit_log.py" },
+    { "kind": "test", "ref": "tests/test_script_audit_wiring.py" },
+    { "kind": "test", "ref": "tests/test_script_publisher.py" },
+    { "kind": "test", "ref": "tests/test_publish_cli.py" }
+  ],
+  "measurementEvents": []
+}
