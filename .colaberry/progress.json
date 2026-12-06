@@ -209,15 +209,15 @@
       "criteria": [
         {
           "text": "Given a script, when processed, then the system produces educational content.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Given incorrect content, when reviewed, then it is flagged for correction.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Trust: All produced content is logged for review.",
-          "passed": false
+          "passed": true
         }
       ],
       "files_touched": [],

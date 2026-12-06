@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1",
+  "projectId": "79a40256-4202-4f94-ab78-756a4cff08e4",
+  "storyId": "STORY-004",
+  "projectTruthBaseRevision": 1,
+  "observedAt": "2026-12-06T21:27:48Z",
+  "sourceCommitSha": "575309854b4379c92b50fda653b73911fb3750ca",
+  "factProposals": [
+    {
+      "dimension": "approval_points",
+      "value": "Every produced content item ends flagged for human review; no code sets \"approved\"; a human reviewer can flag content for correction.",
+      "evidence": "src/content/review.py"
+    },
+    {
+      "dimension": "inputs",
+      "value": "Content is produced from a STORY-002 script (title, theme, sections).",
+      "evidence": "src/content/generator.py"
+    },
+    {
+      "dimension": "outputs",
+      "value": "Educational content (title and body paragraphs) logged as lines in data/content.jsonl with statuses draft, flagged, needs_correction.",
+      "evidence": "src/content/log.py"
+    },
+    {
+      "dimension": "human_only_decisions",
+      "value": "Approving content and judging religious accuracy are left to a human.",
+      "evidence": "src/content/review.py"
+    }
+  ],
+  "decisions": [
+    {
+      "statement": "Use a stub generator first, no API key, because the repo is public and no credential exists.",
+      "rationale": "no API key or network call exists yet",
+      "evidence": "src/content/generator.py"
+    },
+    {
+      "statement": "Flag every item, even clean-looking ones, to follow the guardrails (REQ-011: flag when uncertain; REQ-012: human approval before publishing).",
+      "rationale": "REQ-011 and REQ-012 require human review and approval before publishing",
+      "evidence": "tests/test_content_review.py"
+    },
+    {
+      "statement": "The pipeline forces pre-approved content to flagged with reason \"pre_approved\".",
+      "rationale": "only a human may ever approve content",
+      "evidence": "src/content/pipeline.py"
+    }
+  ],
+  "limitations": [
+    {
+      "statement": "The generator is a stub, not a real AI, so \"produces educational content\" is shown only with the stub.",
+      "evidence": "src/content/generator.py"
+    },
+    {
+      "statement": "Quote detection is keyword and pattern matching; it can miss a quote with no marker, and clock times like 10:30 look like citations. Any Arabic-script text is flagged.",
+      "evidence": "src/content/review.py"
+    },
+    {
+      "statement": "Content is English only.",
+      "evidence": "src/content/generator.py"
+    },
+    {
+      "statement": "No timeouts or retries yet because there is no external call; a real AI call will need them.",
+      "evidence": "src/content/pipeline.py"
+    }
+  ],
+  "demonstrationEvidence": [
+    { "kind": "test", "ref": "tests/test_content_model.py" },
+    { "kind": "test", "ref": "tests/test_content_generator.py" },
+    { "kind": "test", "ref": "tests/test_content_review.py" },
+    { "kind": "test", "ref": "tests/test_content_log.py" },
+    { "kind": "test", "ref": "tests/test_content_pipeline.py" }
+  ],
+  "measurementEvents": []
+}
