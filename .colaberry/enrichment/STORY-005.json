@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1",
+  "projectId": "79a40256-4202-4f94-ab78-756a4cff08e4",
+  "storyId": "STORY-005",
+  "projectTruthBaseRevision": 1,
+  "observedAt": "2026-12-09T04:31:43Z",
+  "sourceCommitSha": null,
+  "factProposals": [
+    {
+      "dimension": "inputs",
+      "value": "An audio or video file and a plain-text script (one sentence per non-blank line, UTF-8).",
+      "evidence": "src/subtitles/generator.py"
+    },
+    {
+      "dimension": "integrations",
+      "value": "Spoken-part detection runs ffmpeg's silencedetect filter as an external process, with a timeout and a small number of retries.",
+      "evidence": "src/subtitles/pauses.py"
+    },
+    {
+      "dimension": "outputs",
+      "value": "Subtitle lines (number, text, start, end, status) and a DRAFT .srt file, with every set and human action logged in data/subtitles.jsonl.",
+      "evidence": "src/subtitles/log.py"
+    },
+    {
+      "dimension": "approval_points",
+      "value": "Every line ends flagged or needs_correction, never approved, until a human calls approve_line; a fix always puts a line back to flagged so it needs approval again.",
+      "evidence": "src/subtitles/log.py"
+    },
+    {
+      "dimension": "human_only_decisions",
+      "value": "Approving a line requires the approver's name to be on the content manager list; this is checked in the review command, not in the log itself.",
+      "evidence": "scripts/review_subtitles.py"
+    }
+  ],
+  "decisions": [
+    {
+      "statement": "Sentences are matched to spoken parts by position only (sentence 1 to spoken part 1, and so on); nothing here transcribes, recognizes speech, or understands Kashmiri or English.",
+      "rationale": "no speech-to-text or translation model is used; alignment is purely positional",
+      "evidence": "src/subtitles/generator.py"
+    },
+    {
+      "statement": "When the sentence count and spoken-part count do not match, every line in that set is marked needs_correction and given estimated times, rather than guessing which pairing is right.",
+      "rationale": "a mismatch means the positional pairing can no longer be trusted",
+      "evidence": "src/subtitles/generator.py"
+    },
+    {
+      "statement": "Once a human has corrected or approved any line of a video, re-running the pipeline on the same audio and script changes nothing; if the audio, script or settings would produce a different result, the pipeline refuses instead of overwriting the human's work.",
+      "rationale": "a regenerated draft must never silently erase a correction or approval",
+      "evidence": "src/subtitles/pipeline.py"
+    }
+  ],
+  "limitations": [
+    {
+      "statement": "This is not AI. Subtitle timing comes from ffmpeg pause detection; the English text is the human's own script, copied in verbatim. REQ-004 (\"using AI\") is not met by this story.",
+      "evidence": "src/subtitles/generator.py"
+    },
+    {
+      "statement": "Nothing here understands Kashmiri or translates between languages.",
+      "evidence": "src/subtitles/generator.py"
+    },
+    {
+      "statement": "This only works well when the recording has clear pauses and the script has one line per pause; a run of fast, unpaused speech will not line up correctly.",
+      "evidence": "src/subtitles/pauses.py"
+    },
+    {
+      "statement": "The silence-detection settings (noise level, shortest pause length) may need changing per recording; --min-silence 1.0 was the value used in manual testing, not a universal default.",
+      "evidence": "scripts/make_subtitles.py"
+    },
+    {
+      "statement": "A matching sentence count and spoken-part count does not prove the timing is actually correct, only that the counts lined up; a human still has to check every line.",
+      "evidence": "src/subtitles/generator.py"
+    },
+    {
+      "statement": "The possible-Quran and possible-hadith flags are word and citation pattern matches, not a check of religious accuracy; a numeric citation such as 19:56 is matched the same way a clock time would be.",
+      "evidence": "src/subtitles/review.py"
+    },
+    {
+      "statement": "The approver's name is a typed value checked against a list, not a login; it proves nothing about who really typed it.",
+      "evidence": "scripts/review_subtitles.py"
+    }
+  ],
+  "demonstrationEvidence": [
+    { "kind": "test", "ref": "tests/test_subtitles_model.py" },
+    { "kind": "test", "ref": "tests/test_subtitles_pauses.py" },
+    { "kind": "test", "ref": "tests/test_subtitles_generator.py" },
+    { "kind": "test", "ref": "tests/test_subtitles_review.py" },
+    { "kind": "test", "ref": "tests/test_subtitles_log.py" },
+    { "kind": "test", "ref": "tests/test_subtitles_pipeline.py" },
+    { "kind": "test", "ref": "tests/test_make_subtitles.py" },
+    { "kind": "test", "ref": "tests/test_review_subtitles.py" }
+  ],
+  "measurementEvents": []
+}

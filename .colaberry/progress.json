@@ -247,20 +247,20 @@
       "criteria": [
         {
           "text": "Given a video, when processed, then the system generates subtitles.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Given incorrect subtitles, when reviewed, then they are flagged for correction.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Trust: All subtitles are logged for review.",
-          "passed": false
+          "passed": true
         }
       ],
       "files_touched": [],
       "tests_added": [],
-      "notes": null,
+      "notes": "Not AI: subtitle timing uses ffmpeg pause detection and the human's own English script. It does not understand Kashmiri or translate. REQ-004 'using AI' is not met yet. Box 1 was tested with one practice video (black screen plus recorded voice) using --min-silence 1.0.",
       "updated_at": null,
       "verification": {
         "state": "in_progress",
