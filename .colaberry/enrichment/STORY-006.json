@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "1",
+  "projectId": "79a40256-4202-4f94-ab78-756a4cff08e4",
+  "storyId": "STORY-006",
+  "projectTruthBaseRevision": 1,
+  "observedAt": "2026-12-10T22:40:00Z",
+  "sourceCommitSha": null,
+  "factProposals": [
+    {
+      "dimension": "systems",
+      "value": "A thumbnail is built from a STORY-004 content item's title and theme, not from the video file itself, and is rendered as a 1280x720 SVG: plain text, colour blocks and a tiled 8-point-star geometric pattern.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "dimension": "ai_opportunities",
+      "value": "Thumbnail generation uses a stub generator with no API key and no network call. A real AI generator can replace it later by providing the same generate(content) method.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "dimension": "human_only_decisions",
+      "value": "Every thumbnail always ends FLAGGED, with at least one reason, even a clean and relevant one (default reason: needs human review before publishing). No code ever sets an approved status; only a human calls flag_for_redesign.",
+      "evidence": "src/thumbnails/safety.py"
+    },
+    {
+      "dimension": "security_context",
+      "value": "The SVG is checked for anything that could later smuggle in a real picture: an <image>, <script> or <foreignObject> tag, an href or xlink:href attribute, a src attribute, or a url(...) reference outside the standard xmlns namespace. Any of these is flagged INAPPROPRIATE.",
+      "evidence": "src/thumbnails/safety.py"
+    },
+    {
+      "dimension": "security_context",
+      "value": "Title and theme text is escaped (& < > \" ') before being placed in the SVG markup, so special characters in a title cannot break the file.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "dimension": "systems",
+      "value": "Thumbnails are logged append-only to data/thumbnails.jsonl (gitignored), keyed by thumbnail id + status, same idempotency design as the content log. The same content item always produces the same thumbnail id and the same SVG bytes, so re-running the pipeline never creates a duplicate file or log line.",
+      "evidence": "src/thumbnails/log.py"
+    },
+    {
+      "dimension": "constraints",
+      "value": "Review checks the blocklist (imported from STORY-001's rules, not copied), a local clickbait phrase list, Quran/hadith citation patterns, and Arabic script in the thumbnail's own text, plus whether the thumbnail's text shares any words with the content item it was supposedly made from.",
+      "evidence": "src/thumbnails/safety.py"
+    },
+    {
+      "dimension": "unknowns",
+      "value": "STORY-006 applies the same guardrails as REQ-011 (flag for human review when uncertain) and REQ-012 (human approval before publishing) by always ending FLAGGED and never setting an approved status, but STORY-006 is not listed in either requirement's fulfilled_by in docs/TRACEABILITY.md.",
+      "evidence": "docs/TRACEABILITY.md"
+    },
+    {
+      "dimension": "approval_points",
+      "value": "A human reviews every flagged thumbnail and can call flag_for_redesign with a reason to send it back; nothing in this code can set a thumbnail to approved.",
+      "evidence": "src/thumbnails/log.py"
+    }
+  ],
+  "decisions": [
+    {
+      "statement": "Use a stub generator with no API key and no network call, drawing a plain SVG instead of calling a real image-generation service.",
+      "rationale": "This is a public repository; no credentials belong in it, and a deterministic stub keeps the pipeline testable without an external dependency.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "statement": "Render the thumbnail as a plain-text SVG file rather than a raster image, so no new library is needed to produce or test it.",
+      "rationale": "SVG is plain XML; Python's standard library (xml.sax.saxutils, xml.etree) can build and verify it with no new dependency.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "statement": "Never let any code path set a thumbnail to approved; every thumbnail ends FLAGGED, and the only further code-driven status is NEEDS_REDESIGN, written only when a human calls flag_for_redesign.",
+      "rationale": "Same human-approval guardrail used across the rest of this project; a thumbnail is a visual asset and needs the same oversight as written content.",
+      "evidence": "src/thumbnails/model.py"
+    },
+    {
+      "statement": "Draw only text, colour blocks and a geometric tiling (an 8-point star motif); never a person, face, prophet or other living being, and never place Quran or hadith text on the image itself.",
+      "rationale": "Islamic content-safety rule given for this story: thumbnails must stay within text and geometric decoration, and must never carry scripture text that could be mistaken for a verified citation.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "statement": "Flag clickbait phrasing in the title/theme as its own reason, separate from the blocklist.",
+      "rationale": "Clickbait wording (\"you won't believe\", \"shocking\", etc.) is a thumbnail-specific concern, not a moderation-blocklist concern, and needs its own review reason.",
+      "evidence": "src/thumbnails/safety.py"
+    },
+    {
+      "statement": "Keep the clickbait phrase list as a small constant inside safety.py rather than a separate JSON file.",
+      "rationale": "It is short, thumbnail-specific, and not shared with any other story's rules, unlike the STORY-001 blocklist.",
+      "evidence": "src/thumbnails/safety.py"
+    }
+  ],
+  "limitations": [
+    {
+      "statement": "The generator is a stub, not a real AI; it draws a fixed pattern from the title and theme text.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "statement": "YouTube thumbnails must be JPG, PNG, GIF or BMP, not SVG. STORY-007 (not built here) will need to convert the SVG to a raster image before any upload; this story only reserves the content_id field and the 1280x720 size for that later use.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "statement": "The thumbnail is made from the content item's title and theme text only, never from the video file itself; nothing here looks at video frames or audio.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "statement": "All safety checks are keyword and pattern matches, not understanding: a clickbait phrase not on the list, or Arabic text that is a name rather than scripture, is not reliably told apart. These are pattern matches, not religious or editorial judgement; a human still has to look at every thumbnail.",
+      "evidence": "src/thumbnails/safety.py"
+    },
+    {
+      "statement": "There are no timeouts or retries in this story's code, because the stub generator makes no external call. A real AI generator added later will need its own timeout and retry limit.",
+      "evidence": "src/thumbnails/generator.py"
+    },
+    {
+      "statement": "The structural SVG checks catch a raster image, a script, an embedded object or an outside link, but cannot tell a geometric pattern from a pattern an AI drew to resemble a face; that judgement still needs a human.",
+      "evidence": "src/thumbnails/safety.py"
+    }
+  ],
+  "demonstrationEvidence": [
+    { "kind": "test", "ref": "tests/test_thumbnail_model.py" },
+    { "kind": "test", "ref": "tests/test_thumbnail_generator.py" },
+    { "kind": "test", "ref": "tests/test_thumbnail_safety.py" },
+    { "kind": "test", "ref": "tests/test_thumbnail_log.py" },
+    { "kind": "test", "ref": "tests/test_thumbnail_pipeline.py" }
+  ],
+  "measurementEvents": []
+}
