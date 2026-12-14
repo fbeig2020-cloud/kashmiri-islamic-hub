@@ -1,0 +1,4 @@
+# Converts thumbnail SVGs to PNG/JPG for YouTube (src/youtube/thumbnail_convert.py).
+# "[bitmaps]" pulls in reportlab's renderPM backend, which is what actually
+# draws the PNG; "svglib reportlab" alone is not enough.
+svglib[bitmaps]==2.5.0
