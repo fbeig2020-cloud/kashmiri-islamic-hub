@@ -125,9 +125,9 @@ class UploadCommandTests(YoutubeCliTestCase):
 
         self.assertEqual(code, 0)
         self.assertIn("PRACTICE - nothing was sent to YouTube.", out)
-        self.assertIn("Video 'uploaded' (practice)", out)
-        self.assertIn("Thumbnail 'attached' (practice)", out)
-        self.assertIn("Subtitles 'attached' (practice)", out)
+        self.assertIn("Video uploaded (practice)", out)
+        self.assertIn("Thumbnail attached (practice)", out)
+        self.assertIn("Subtitles attached (practice)", out)
 
     def test_practice_upload_never_touches_the_real_upload_log(self):
         self.approve()
@@ -154,7 +154,7 @@ class StatusCommandTests(YoutubeCliTestCase):
 
         self.assertEqual(code, 0)
         self.assertIn("PRACTICE", out)
-        self.assertIn("No practice upload attempts recorded yet.", out)
+        self.assertIn("No upload attempts recorded yet.", out)
 
     def test_status_shows_entries_after_an_upload(self):
         self.approve()
@@ -247,6 +247,93 @@ class ResolveCommandTests(YoutubeCliTestCase):
 
         self.assertEqual(code, 1)
         self.assertIn("Refused", err)
+
+
+class RealUploadCommandTests(YoutubeCliTestCase):
+    """--real must never make a network call in these tests: auth and
+    the real client are replaced with fakes/mocks."""
+
+    def test_real_upload_refuses_non_private_before_touching_auth(self):
+        from unittest import mock
+        self.approve()
+        with mock.patch.object(youtube_cli.auth, "load_credentials") as fake_load:
+            code, out, err = self.run_cli(self.args_for(
+                "upload", "--privacy", "unlisted", "--real"))
+            fake_load.assert_not_called()
+        self.assertEqual(code, 1)
+        self.assertIn("Refused", err)
+        self.assertIn("private", err)
+
+    def test_real_upload_without_a_saved_login_is_refused(self):
+        self.approve()
+        from unittest import mock
+        with mock.patch.object(
+            youtube_cli.auth, "load_credentials",
+            side_effect=youtube_cli.auth.AuthError("no token"),
+        ):
+            code, out, err = self.run_cli(self.args_for("upload", "--real"))
+        self.assertEqual(code, 1)
+        self.assertIn("Error", err)
+
+    def test_real_upload_refuses_the_wrong_channel(self):
+        self.approve()
+        from unittest import mock
+        with mock.patch.object(youtube_cli.auth, "load_credentials", return_value=object()), \
+             mock.patch.object(
+                 youtube_cli.auth, "require_allowed_channel",
+                 side_effect=youtube_cli.auth.WrongChannelError("wrong channel"),
+             ):
+            code, out, err = self.run_cli(self.args_for("upload", "--real"))
+        self.assertEqual(code, 1)
+        self.assertIn("Refused", err)
+
+    def test_real_upload_succeeds_against_a_mocked_real_client(self):
+        self.approve()
+        from unittest import mock
+        fake_client = mock.Mock()
+        fake_client.upload_video.return_value = "real-yt-id"
+        fake_client.set_thumbnail.return_value = None
+        fake_client.upload_captions.return_value = None
+        with mock.patch.object(youtube_cli.auth, "load_credentials", return_value=object()), \
+             mock.patch.object(youtube_cli.auth, "require_allowed_channel", return_value="KIH Test"), \
+             mock.patch.object(youtube_cli, "RealYouTubeClient", return_value=fake_client):
+            code, out, err = self.run_cli(self.args_for("upload", "--real"))
+        self.assertEqual(code, 0)
+        self.assertIn("REAL UPLOAD", out)
+        self.assertIn("KIH Test", out)
+        self.assertIn("real-yt-id", out)
+        # the real upload never touched the practice log
+        practice_log = self.data_dir / youtube_cli.PRACTICE_SUBPATH
+        self.assertFalse(practice_log.exists())
+        real_log = self.data_dir / youtube_cli.REAL_SUBPATH
+        self.assertTrue(real_log.exists())
+
+
+class LoginCommandTests(YoutubeCliTestCase):
+    def test_login_prints_the_connected_channel(self):
+        from unittest import mock
+        with mock.patch.object(youtube_cli.auth, "login", return_value="KIH Test"):
+            code, out, err = self.run_cli(["login"])
+        self.assertEqual(code, 0)
+        self.assertIn("KIH Test", out)
+
+    def test_login_to_the_wrong_channel_warns_but_does_not_fail(self):
+        from unittest import mock
+        with mock.patch.object(youtube_cli.auth, "login", return_value="Some Other Channel"):
+            code, out, err = self.run_cli(["login"])
+        self.assertEqual(code, 0)
+        self.assertIn("Some Other Channel", out)
+        self.assertIn("NOTE", err)
+
+    def test_login_missing_client_secret_is_refused_plainly(self):
+        from unittest import mock
+        with mock.patch.object(
+            youtube_cli.auth, "login",
+            side_effect=youtube_cli.auth.AuthError("no client secret"),
+        ):
+            code, out, err = self.run_cli(["login"])
+        self.assertEqual(code, 1)
+        self.assertIn("Error", err)
 
 
 class ArgumentErrorTests(YoutubeCliTestCase):

@@ -10,21 +10,37 @@
         --title "..." --reviewer "Name" [--note "..."]
 
     py -3 scripts/youtube.py upload  <video_id> --video V --thumbnail T --subtitle S \
-        --title "..." [--thumbnail-status flagged|needs_redesign]
+        --title "..." [--thumbnail-status flagged|needs_redesign] [--real]
 
-    py -3 scripts/youtube.py status  [--video V]
+    py -3 scripts/youtube.py status  [--video V] [--real]
 
     py -3 scripts/youtube.py resolve --video V --resolution not_on_youtube|on_youtube \
-        --reviewer "Name" [--youtube-video-id ID] [--note "..."]
+        --reviewer "Name" [--youtube-video-id ID] [--note "..."] [--real]
 
-ONLY A FAKE YOUTUBE EXISTS SO FAR. "upload", "status" and "resolve" all
-work against a PRACTICE log (data/youtube_practice/upload_log.jsonl by
-default), never the real one (data/youtube_upload_log.jsonl, which
-nothing in this script touches). This is on purpose: a real upload later
-is blocked forever once its fingerprint succeeds in the real log (see
-src.youtube.upload), so a practice run must never be able to write
-there, or a real video could find itself permanently "already uploaded"
-before it ever really was.
+    py -3 scripts/youtube.py login
+
+PRACTICE IS THE DEFAULT. "upload", "status" and "resolve" all work
+against a PRACTICE log (data/youtube_practice/upload_log.jsonl by
+default) unless --real is given, and PRACTICE always prints
+"PRACTICE - nothing was sent to YouTube." A practice run never touches
+the real log (data/youtube_upload_log.jsonl): a real upload is blocked
+forever once its fingerprint succeeds there (see src.youtube.upload), so
+practice must never be able to write there, or a real video could find
+itself permanently "already uploaded" before it ever really was.
+
+A "--real" upload additionally requires, in order:
+  1. --privacy private (refused otherwise, before anything else happens)
+  2. a saved login (run "login" first) -- src.youtube.auth.load_credentials()
+  3. the connected channel to be exactly "KIH Test" -- the SAFETY LOCK,
+     checked again here even if "login" already showed the right channel
+  4. is_approved() for this exact combination, which only a content
+     manager can have granted via "approve" -- checked the same way a
+     practice upload is checked
+Fail any of those and nothing is sent to YouTube.
+
+"login" runs the one-time browser sign-in, saves the token outside the
+repo (~/.kih-secrets/token.json), and prints the connected channel's
+name so you can see it is "KIH Test" before ever trying --real.
 
 "show" and "approve"/"reject" DO use the real approval log
 (data/youtube_approval_log.jsonl) -- an approval is meant to count for
@@ -50,6 +66,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from src.scripts.publisher import ManagerListError, load_content_managers  # noqa: E402
 from src.thumbnails.model import ThumbnailStatus  # noqa: E402
+from src.youtube import auth, video_settings  # noqa: E402
 from src.youtube.approval import (  # noqa: E402
     InvalidReviewerError,
     NotAManagerError,
@@ -68,6 +85,7 @@ from src.youtube.approval_log import (  # noqa: E402
 )
 from src.youtube.fake_client import FakeYouTubeClient  # noqa: E402
 from src.youtube.fingerprint import FingerprintError, hash_file  # noqa: E402
+from src.youtube.real_client import RealYouTubeClient  # noqa: E402
 from src.youtube.upload import (  # noqa: E402
     AlreadyUploadedError,
     ManualResolution,
@@ -85,7 +103,9 @@ from src.youtube.upload_log import UploadLog, UploadLogError, UploadSaveError  #
 
 DEFAULT_DATA_DIR = REPO_ROOT / "data"
 PRACTICE_SUBPATH = Path("youtube_practice") / "upload_log.jsonl"
+REAL_SUBPATH = Path("youtube_upload_log.jsonl")
 THUMBNAIL_STATUS_CHOICES = (ThumbnailStatus.FLAGGED.value, ThumbnailStatus.NEEDS_REDESIGN.value)
+DEFAULT_TIMEOUT_SECONDS = 30
 
 
 def clean(text: str) -> str:
@@ -108,6 +128,10 @@ def _approval_log(data_dir: Path) -> ApprovalLog:
 
 def _practice_upload_log(data_dir: Path) -> UploadLog:
     return UploadLog(data_dir / PRACTICE_SUBPATH)
+
+
+def _real_upload_log(data_dir: Path) -> UploadLog:
+    return UploadLog(data_dir / REAL_SUBPATH)
 
 
 def _managers(data_dir: Path):
@@ -135,6 +159,10 @@ def cmd_show(args) -> None:
     print(f"Title:       {clean(request.title)}")
     print(f"Description: {clean(request.description)}")
     print(f"Privacy:     {request.privacy.value}")
+    print(f"Made for kids: {'yes' if video_settings.MADE_FOR_KIDS else 'no'}")
+    print(f"Category:      {video_settings.CATEGORY_NAME} ({video_settings.CATEGORY_ID})")
+    print(f"Audio language (your voice): {video_settings.AUDIO_LANGUAGE or '(not set)'}")
+    print(f"Metadata language (title/description): {video_settings.METADATA_LANGUAGE}")
 
     approved = is_approved(request, approval_log)
     print(f"Approved right now, for exactly these files and text: {'YES' if approved else 'no'}")
@@ -164,29 +192,51 @@ def cmd_reject(args) -> None:
 def cmd_upload(args) -> None:
     request = build_request(args)
     approval_log = _approval_log(args.data_dir)
-    upload_log = _practice_upload_log(args.data_dir)
     thumbnail_status = ThumbnailStatus(args.thumbnail_status)
-    client = FakeYouTubeClient()
 
-    print("PRACTICE - nothing was sent to YouTube.")
-    print(f"  Practice log: {upload_log.path}")
+    if args.real:
+        if request.privacy != Privacy.PRIVATE:
+            raise ValueError("A real upload must use --privacy private. Refusing.")
+        upload_log = _real_upload_log(args.data_dir)
+        creds = auth.load_credentials()
+        channel = auth.require_allowed_channel(creds, timeout=DEFAULT_TIMEOUT_SECONDS)
+        client = RealYouTubeClient(creds)
+        print(f"REAL UPLOAD. Connected channel checked and allowed: {clean(channel)}")
+        print(f"  Real log: {upload_log.path}")
+        label_suffix = "(REAL)"
+    else:
+        upload_log = _practice_upload_log(args.data_dir)
+        client = FakeYouTubeClient()
+        print("PRACTICE - nothing was sent to YouTube.")
+        print(f"  Practice log: {upload_log.path}")
+        label_suffix = "(practice)"
 
     youtube_video_id = upload_video(request, approval_log, thumbnail_status, upload_log, client)
-    print(f"Video 'uploaded' (practice). Fake YouTube id: {youtube_video_id}")
+    print(f"Video uploaded {label_suffix}. YouTube id: {youtube_video_id}")
 
     ok = True
     for label, step in (
         ("Thumbnail", lambda: upload_thumbnail(request, upload_log, client)),
-        ("Subtitles", lambda: upload_subtitles(request, upload_log, client)),
+        ("Subtitles", lambda: upload_subtitles(
+            request, upload_log, client, language=video_settings.METADATA_LANGUAGE)),
     ):
         try:
             step()
-            print(f"{label} 'attached' (practice).")
+            print(f"{label} attached {label_suffix}.")
         except (UploadUnknownOutcomeError, UploadPermanentFailureError, NoSuchVideoUploadError) as err:
-            print(f"{label} failed (practice): {clean(str(err))}", file=sys.stderr)
+            print(f"{label} failed {label_suffix}: {clean(str(err))}", file=sys.stderr)
             ok = False
     if not ok:
         raise SystemExit(1)
+
+
+def cmd_login(args) -> None:
+    channel = auth.login()
+    print(f"Connected channel: {clean(channel)}")
+    if channel != auth.ALLOWED_CHANNEL_TITLE:
+        print(
+            f"NOTE: only {auth.ALLOWED_CHANNEL_TITLE!r} is allowed for a real upload; "
+            f"this channel is not it, so '--real' will be refused.", file=sys.stderr)
 
 
 def _format_entry(entry) -> str:
@@ -200,16 +250,19 @@ def _format_entry(entry) -> str:
 
 
 def cmd_status(args) -> None:
-    upload_log = _practice_upload_log(args.data_dir)
+    upload_log = _real_upload_log(args.data_dir) if args.real else _practice_upload_log(args.data_dir)
     entries = upload_log.read()
     if args.video:
         video_hash = hash_file(args.video)
         entries = [e for e in entries if e.video_hash == video_hash]
 
-    print("PRACTICE upload log (nothing here was ever sent to real YouTube):")
+    if args.real:
+        print("REAL upload log:")
+    else:
+        print("PRACTICE upload log (nothing here was ever sent to real YouTube):")
     print(f"  {upload_log.path}")
     if not entries:
-        print("  No practice upload attempts recorded yet.")
+        print("  No upload attempts recorded yet.")
         return
     for entry in entries:
         print(_format_entry(entry))
@@ -218,12 +271,15 @@ def cmd_status(args) -> None:
 def cmd_resolve(args) -> None:
     video_hash = hash_file(args.video)
     managers = _managers(args.data_dir)
-    upload_log = _practice_upload_log(args.data_dir)
+    upload_log = _real_upload_log(args.data_dir) if args.real else _practice_upload_log(args.data_dir)
 
     record_manual_resolution(
         upload_log, video_hash, ManualResolution(args.resolution), args.reviewer,
         youtube_video_id=args.youtube_video_id or "", note=args.note or "", managers=managers)
-    print("PRACTICE - this only updates the practice log, not a real YouTube record.")
+    if args.real:
+        print("REAL - this updates the real upload log.")
+    else:
+        print("PRACTICE - this only updates the practice log, not a real YouTube record.")
     print(f"Resolution recorded: {args.resolution}")
 
 
@@ -259,13 +315,17 @@ def parse_args(argv):
     reject.add_argument("--reviewer", required=True, help="a content manager's name")
     reject.add_argument("--note", default="")
 
-    upload = sub.add_parser("upload", help="PRACTICE upload only -- no real YouTube exists yet")
+    upload = sub.add_parser("upload", help="PRACTICE by default; --real sends to real YouTube")
     _add_request_args(upload)
     upload.add_argument("--thumbnail-status", choices=THUMBNAIL_STATUS_CHOICES,
                          default=ThumbnailStatus.FLAGGED.value)
+    upload.add_argument("--real", action="store_true",
+                         help="send to real YouTube instead of practice; requires login, the "
+                              "allowed channel, approval and --privacy private")
 
-    status = sub.add_parser("status", help="show the practice upload log in plain words")
+    status = sub.add_parser("status", help="show the upload log in plain words")
     status.add_argument("--video", default=None, help="only show entries for this video file")
+    status.add_argument("--real", action="store_true", help="show the real log instead of practice")
 
     resolve = sub.add_parser("resolve", help="after checking YouTube Studio by hand")
     resolve.add_argument("--video", required=True, help="path to the video file (.mp4)")
@@ -275,6 +335,9 @@ def parse_args(argv):
     resolve.add_argument("--youtube-video-id", default="",
                           help="required if --resolution on_youtube")
     resolve.add_argument("--note", default="")
+    resolve.add_argument("--real", action="store_true", help="resolve in the real log instead of practice")
+
+    sub.add_parser("login", help="log into the real YouTube channel and show its name")
 
     return parser.parse_args(argv)
 
@@ -287,6 +350,7 @@ def run(args) -> None:
         "upload": cmd_upload,
         "status": cmd_status,
         "resolve": cmd_resolve,
+        "login": cmd_login,
     }[args.command](args)
 
 
@@ -296,11 +360,11 @@ _REFUSED_ERRORS = (
     NotApprovedError, ThumbnailNeedsRedesignError, AlreadyUploadedError,
     UnresolvedUploadError, UploadUnknownOutcomeError, UploadPermanentFailureError,
     NoSuchVideoUploadError, InvalidReviewerError, NotAManagerError,
-    ApprovalConflictError, ValueError,
+    ApprovalConflictError, ValueError, auth.WrongChannelError,
 )
 _IO_ERRORS = (
     ManagerListError, ApprovalLogError, ApprovalSaveError,
-    UploadLogError, UploadSaveError, FingerprintError,
+    UploadLogError, UploadSaveError, FingerprintError, auth.AuthError,
 )
 
 

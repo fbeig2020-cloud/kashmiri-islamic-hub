@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from src.scripts.publisher import ManagerListError
 from src.thumbnails.model import ThumbnailStatus
@@ -349,11 +350,18 @@ class VideoUploadTests(unittest.TestCase):
         self.assertEqual(self.upload_log.read(), [])
 
     def test_manual_resolution_propagates_missing_manager_list(self):
+        # managers=None makes record_manual_resolution() load the real
+        # manager list; stand in for "the list is missing" instead of
+        # depending on your actual data/content_managers.json not existing.
         video_hash = "whatever-hash"
-        with self.assertRaises(ManagerListError):
-            record_manual_resolution(
-                self.upload_log, video_hash, ManualResolution.NOT_ON_YOUTUBE,
-                "Aisha Manager", managers=None)
+        with mock.patch(
+            "src.youtube.upload.load_content_managers",
+            side_effect=ManagerListError("no manager list found"),
+        ):
+            with self.assertRaises(ManagerListError):
+                record_manual_resolution(
+                    self.upload_log, video_hash, ManualResolution.NOT_ON_YOUTUBE,
+                    "Aisha Manager", managers=None)
 
     # -- thumbnail/subtitles retried independently --
 

@@ -2,3 +2,9 @@
 # "[bitmaps]" pulls in reportlab's renderPM backend, which is what actually
 # draws the PNG; "svglib reportlab" alone is not enough.
 svglib[bitmaps]==2.5.0
+
+# Real YouTube login and upload (src/youtube/auth.py, src/youtube/real_client.py).
+# Only used for a "--real" upload; the fake client needs none of this.
+google-api-python-client==2.204.1
+google-auth-oauthlib==1.5.0
+google-auth-httplib2==0.4.4

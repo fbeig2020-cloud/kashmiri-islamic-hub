@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from src.scripts.publisher import ManagerListError
 from src.thumbnails.model import ThumbnailStatus
@@ -82,10 +83,16 @@ class VideoApprovalTests(unittest.TestCase):
         self.assertTrue(approved)
 
     def test_missing_manager_list_propagates(self):
-        with self.assertRaises(ManagerListError):
-            approve(self.request, "Aisha Manager", self.log,
-                    thumbnail_status=ThumbnailStatus.FLAGGED,
-                    managers=None)  # no file at the default path during tests
+        # managers=None makes approve() load the real manager list; stand in
+        # for "the list is missing" instead of depending on your actual
+        # data/content_managers.json not existing.
+        with mock.patch(
+            "src.youtube.approval.load_content_managers",
+            side_effect=ManagerListError("no manager list found"),
+        ):
+            with self.assertRaises(ManagerListError):
+                approve(self.request, "Aisha Manager", self.log,
+                        thumbnail_status=ThumbnailStatus.FLAGGED, managers=None)
 
     # -- thumbnail needs redesign --
 
