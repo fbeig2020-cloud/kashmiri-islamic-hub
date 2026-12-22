@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1",
+  "projectId": "79a40256-4202-4f94-ab78-756a4cff08e4",
+  "storyId": "STORY-007",
+  "projectTruthBaseRevision": 1,
+  "observedAt": "2026-12-22T22:11:19Z",
+  "sourceCommitSha": null,
+  "factProposals": [
+    {
+      "dimension": "systems",
+      "value": "A real test upload to the KIH Test channel succeeded: the video uploaded as YouTube id Un3Mz6gOgJw, confirmed Private in YouTube Studio, with the English subtitle track showing.",
+      "evidence": "data/youtube_upload_log.jsonl"
+    },
+    {
+      "dimension": "systems",
+      "value": "The video, thumbnail and subtitles are uploaded as separate steps, each logged on its own with STARTED and then SUCCEEDED or FAILED, so a failure in one step never hides the status of the others.",
+      "evidence": "src/youtube/upload.py"
+    },
+    {
+      "dimension": "constraints",
+      "value": "A fingerprint (sha256 of the exact file bytes) ties an approval to one exact file; a fingerprint whose last result is \"succeeded\" is never uploaded again, and an \"unknown\" outcome blocks all retries until a human checks YouTube Studio by hand and records what they found.",
+      "evidence": "src/youtube/fingerprint.py"
+    },
+    {
+      "dimension": "constraints",
+      "value": "upload --real requires: a saved login, the channel matching ALLOWED_CHANNEL_TITLE exactly, a prior approval for this exact fingerprint, and --privacy private.",
+      "evidence": "src/youtube/auth.py"
+    },
+    {
+      "dimension": "unknowns",
+      "value": "The thumbnail upload for the real test video was refused by YouTube with HTTP 403 (\"doesn't have permissions to upload and set custom video thumbnails\") on all 3 attempts. This is a channel-level restriction from Google (the test channel skipped phone verification), not a bug in the retry or logging code: each attempt was still correctly logged as STARTED then FAILED with the real error text.",
+      "evidence": "data/youtube_upload_log.jsonl"
+    },
+    {
+      "dimension": "unknowns",
+      "value": "The saved OAuth login token expires after 7 days while the Google Cloud project is in \"Testing\" publishing status, requiring a fresh browser login; this is a Google-side limit, not application code.",
+      "evidence": "src/youtube/auth.py"
+    },
+    {
+      "dimension": "security_context",
+      "value": "The OAuth client secret and the saved login token are read from and written to ~/.kih-secrets/, outside the repo, and are never printed or logged.",
+      "evidence": "src/youtube/auth.py"
+    }
+  ],
+  "decisions": [
+    {
+      "statement": "Treat a clearly-rejected upload (KnownRejectionError) as safe to retry up to max_attempts within the same call, but treat any other failure (timeout, crash, unrecognised error) as UnknownOutcomeError and stop immediately without auto-retrying.",
+      "rationale": "A known rejection means YouTube told us nothing landed, so retrying cannot duplicate anything; an unknown outcome means we cannot tell whether the bytes arrived, so retrying could create a duplicate upload, which is worse than asking a human to check YouTube Studio.",
+      "evidence": "src/youtube/upload.py"
+    },
+    {
+      "statement": "Log \"started\" for an attempt before calling the client, and log the outcome only after the call returns or raises.",
+      "rationale": "If the logging write itself fails, nothing is uploaded, so the log can never miss an attempt that actually happened.",
+      "evidence": "src/youtube/upload.py"
+    },
+    {
+      "statement": "Re-check approval and the thumbnail's current status immediately before the real upload call, rather than trusting an earlier approval.",
+      "rationale": "Time passes between approval and upload; a thumbnail can be sent back for redesign in that window, so the check must be as close to the actual call as possible.",
+      "evidence": "src/youtube/upload.py"
+    },
+    {
+      "statement": "Lock --real uploads to one exact channel name (ALLOWED_CHANNEL_TITLE), checked again by scripts/youtube.py right before every real upload.",
+      "rationale": "Prevents a real upload from landing on the wrong Google account or channel if the saved login ever points somewhere unexpected.",
+      "evidence": "src/youtube/auth.py"
+    }
+  ],
+  "limitations": [
+    {
+      "statement": "YouTube refused the custom thumbnail for the test upload (HTTP 403) because the test channel is not phone-verified; this story's thumbnail-upload code and its retry/logging behaviour were exercised against a real failure, but a real thumbnail has not yet been successfully set on a real video.",
+      "evidence": "data/youtube_upload_log.jsonl"
+    },
+    {
+      "statement": "Videos uploaded through this project's own (unverified) API project stay Private on YouTube until Google completes its API audit; Public or Unlisted uploads are not available yet regardless of the --privacy flag's other choices.",
+      "evidence": "src/youtube/auth.py"
+    },
+    {
+      "statement": "The saved login token expires after about 7 days while the Google Cloud project is in \"Testing\" mode, requiring a human to log in again; this is a Google-imposed limit, not something this code can extend.",
+      "evidence": "src/youtube/auth.py"
+    },
+    {
+      "statement": "The audio language \"ks\" (Kashmiri) is sent on upload, but what YouTube actually shows or does with that language code on the real video page has not been checked.",
+      "evidence": "src/youtube/video_settings.py"
+    },
+    {
+      "statement": "The failed-then-retried evidence collected so far is for the thumbnail step (3 logged attempts, all refused by YouTube for the same channel-permission reason); no real-upload attempt has yet been observed to fail and then succeed on retry.",
+      "evidence": "data/youtube_upload_log.jsonl"
+    }
+  ],
+  "demonstrationEvidence": [
+    { "kind": "test", "ref": "tests/test_youtube_upload.py" },
+    { "kind": "test", "ref": "tests/test_youtube_fingerprint.py" },
+    { "kind": "test", "ref": "tests/test_youtube_approval.py" },
+    { "kind": "test", "ref": "tests/test_youtube_auth.py" },
+    { "kind": "test", "ref": "tests/test_youtube_real_client.py" },
+    { "kind": "test", "ref": "tests/test_script_youtube.py" },
+    { "kind": "manual", "ref": "data/youtube_upload_log.jsonl (real upload to KIH Test channel, YouTube id Un3Mz6gOgJw, confirmed Private in YouTube Studio with English subtitles showing)" }
+  ],
+  "measurementEvents": []
+}
