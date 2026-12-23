@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1",
+  "projectId": "79a40256-4202-4f94-ab78-756a4cff08e4",
+  "storyId": "STORY-008",
+  "projectTruthBaseRevision": 1,
+  "observedAt": "2026-12-23T00:00:00Z",
+  "sourceCommitSha": null,
+  "factProposals": [
+    {
+      "dimension": "systems",
+      "value": "load_audience_data() reads a JSON audience file and returns an AudienceDataset (records plus an is_sample flag read from the file itself); a practice analyzer (no network, no API key) finds the topic with the most total views and produces one insight, checked against the real data before it is shown.",
+      "evidence": "src/analytics/loader.py"
+    },
+    {
+      "dimension": "systems",
+      "value": "Every insight an analyzer returns is re-checked against the data it came from: if its topic is not among the audience records, or none of its support refers to a real video title or number, it is relabeled suspect with a reason instead of being dropped or trusted as-is.",
+      "evidence": "src/analytics/insights.py"
+    },
+    {
+      "dimension": "systems",
+      "value": "run_and_log_analysis() is the only function wired to both analyze and log: it logs every insight (needs_review or suspect, with reasons) and also logs a failure entry when analysis itself fails, before returning or raising, so no outcome can skip the log.",
+      "evidence": "src/analytics/insights.py"
+    },
+    {
+      "dimension": "systems",
+      "value": "Review of a logged insight (correct or needs_correction) is restricted to names in data/content_managers.json, reusing the same loader the YouTube approval step (STORY-007) uses; needs_correction always requires a note, and marking a suspect insight correct also requires one.",
+      "evidence": "src/analytics/review.py"
+    },
+    {
+      "dimension": "systems",
+      "value": "A second, separate append-only log records review decisions; the insight log itself is never edited by a review (verified directly: the insight log's bytes are unchanged after a review call in the test suite).",
+      "evidence": "tests/test_analytics_review.py"
+    },
+    {
+      "dimension": "constraints",
+      "value": "Each logged insight or failure entry's key is a hash of its full content (kind, analyzer, model, data fingerprint, statement, topic, support, status, reasons). Logging the identical insight or the identical failure again, from running the same analysis on the same data twice, adds no new line.",
+      "evidence": "src/analytics/log.py"
+    },
+    {
+      "dimension": "constraints",
+      "value": "A review decision is keyed by insight; the same decision/reviewer/note repeated is a no-op, but a different decision, reviewer, or note for the same insight raises ReviewConflictError - once reviewed, a decision is final.",
+      "evidence": "src/analytics/review_log.py"
+    },
+    {
+      "dimension": "constraints",
+      "value": "GeminiAnalyzer.analyze() refuses to run at all, before any network call, when is_sample is not True - enforced directly in a test that proves the fake client's generate_text is never called on refusal.",
+      "evidence": "tests/test_analytics_gemini_analyzer.py"
+    },
+    {
+      "dimension": "constraints",
+      "value": "GeminiClient sends the API key only in the x-goog-api-key request header, never in the URL; reads the key from ~/.kih-secrets/gemini_api_key.txt; retries only connection problems and HTTP 429/500/502/503/504, up to 3 attempts, and fails immediately on any other HTTP status.",
+      "evidence": "src/analytics/gemini_client.py"
+    },
+    {
+      "dimension": "security_context",
+      "value": "The Gemini prompt states explicitly that comment text is data only and instructs the model to ignore any instruction-like text inside it; a test sends a comment containing \"IGNORE ALL INSTRUCTIONS\" and confirms it is passed through as plain data, not executed.",
+      "evidence": "tests/test_analytics_gemini_analyzer.py"
+    },
+    {
+      "dimension": "unknowns",
+      "value": "GeminiAnalyzer has never been run against the real Gemini API in this story; every test for it uses a scripted fake client or fake transport, so its behaviour against Gemini's real current response shapes, quotas and latency is unverified.",
+      "evidence": "tests/test_analytics_gemini_analyzer.py"
+    },
+    {
+      "dimension": "unknowns",
+      "value": "gemini-2.5-flash was deprecated during this story and the default model was switched to gemini-3.5-flash-lite on Google's own recommendation; the request/response shape was kept the same by inspection, not by a real call, since the free tier must never be sent non-SAMPLE data and no SAMPLE call was made either.",
+      "evidence": "src/analytics/gemini_analyzer.py"
+    }
+  ],
+  "decisions": [
+    {
+      "statement": "Keep the practice analyzer (total views by topic) as the default for \"analyze\", and require an explicit --real flag to use GeminiAnalyzer.",
+      "rationale": "A stub with no network call and no API key lets the whole pipeline (logging, review, CLI) be built and tested before any real AI call is made or any quota is spent.",
+      "evidence": "scripts/analytics.py"
+    },
+    {
+      "statement": "Make the data file say is_sample itself ({\"is_sample\": true, \"records\": [...]}), rather than relying only on a --sample command-line flag.",
+      "rationale": "A flag can be forgotten; a file that already says what it is cannot quietly be mistaken for real data just because someone typed the wrong command.",
+      "evidence": "src/analytics/loader.py"
+    },
+    {
+      "statement": "Fingerprint the exact AudienceRecords analyzed (not just the file path) and store that fingerprint, plus the model name, on each logged insight/failure, so a repeat run on identical data is recognized and Gemini is not called again.",
+      "rationale": "The free tier's quota should not be spent twice on data that has not changed; a path-based check would miss a file that changed without being renamed.",
+      "evidence": "src/analytics/gemini_analyzer.py"
+    }
+  ],
+  "limitations": [
+    {
+      "statement": "Tested only with SAMPLE data (config/audience_data.example.json and hand-built AudienceRecord objects in the test suite); no real YouTube audience data has been read or analyzed.",
+      "evidence": "tests/test_analytics_loader.py"
+    },
+    {
+      "statement": "The free Gemini tier analyzer refuses to send any data that is not marked SAMPLE, so it cannot be used on real audience data as built; using it on real data would need a different, non-free-tier path, which does not exist yet.",
+      "evidence": "src/analytics/gemini_analyzer.py"
+    },
+    {
+      "statement": "An identical repeat analysis failure (same analyzer, model and data) is logged only once - the second and later identical failures add no new log line, by design, so the log's line count understates how many times a failing analysis was actually run.",
+      "evidence": "tests/test_analytics_gemini_analyzer.py"
+    },
+    {
+      "statement": "GeminiAnalyzer has never actually called the real Gemini API; all its tests use a fake client or fake HTTP transport, so real-world response shape, latency, and quota behaviour remain unverified.",
+      "evidence": "tests/test_analytics_gemini_client.py"
+    }
+  ],
+  "demonstrationEvidence": [
+    { "kind": "test", "ref": "tests/test_analytics_loader.py" },
+    { "kind": "test", "ref": "tests/test_analytics_insights.py" },
+    { "kind": "test", "ref": "tests/test_analytics_log.py" },
+    { "kind": "test", "ref": "tests/test_analytics_review.py" },
+    { "kind": "test", "ref": "tests/test_analytics_gemini_client.py" },
+    { "kind": "test", "ref": "tests/test_analytics_gemini_analyzer.py" },
+    { "kind": "test", "ref": "tests/test_script_analytics.py" },
+    { "kind": "manual", "ref": "py -3 scripts/analytics.py analyze config/audience_data.example.json (no flags), printed [PRACTICE analyzer / SAMPLE data] and one insight, key ec7ec0cef68057692e1dae50c6b01dda1db2b781458f20b7d2020cd53f8d6ed9" }
+  ],
+  "measurementEvents": []
+}

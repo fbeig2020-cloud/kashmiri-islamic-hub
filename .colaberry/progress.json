@@ -361,35 +361,52 @@
       "criteria": [
         {
           "text": "Given audience data, when analyzed, then the system provides insights.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Given incorrect insights, when reviewed, then they are flagged for correction.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Trust: All analysis results are logged for review.",
-          "passed": false
+          "passed": true
         }
       ],
-      "files_touched": [],
-      "tests_added": [],
-      "notes": null,
+      "files_touched": [
+        "src/analytics/__init__.py",
+        "src/analytics/model.py",
+        "src/analytics/loader.py",
+        "src/analytics/analyzer.py",
+        "src/analytics/insights.py",
+        "src/analytics/log.py",
+        "src/analytics/review.py",
+        "src/analytics/review_log.py",
+        "src/analytics/gemini_client.py",
+        "src/analytics/gemini_analyzer.py",
+        "config/audience_data.example.json",
+        "scripts/analytics.py"
+      ],
+      "tests_added": [
+        "tests/test_analytics_loader.py",
+        "tests/test_analytics_insights.py",
+        "tests/test_analytics_log.py",
+        "tests/test_analytics_review.py",
+        "tests/test_analytics_gemini_client.py",
+        "tests/test_analytics_gemini_analyzer.py",
+        "tests/test_script_analytics.py"
+      ],
+      "notes": "Tested only with SAMPLE audience data (config/audience_data.example.json and hand-built test records); no real YouTube audience data is read yet. The practice analyzer is a stub (total views by topic, no AI call). A real analyzer (GeminiAnalyzer, model gemini-3.5-flash-lite) exists and refuses to send anything not marked SAMPLE, since it runs on the free tier; it has never actually been called (all tests use a fake transport/client). An identical repeat analysis failure (same analyzer, model and data) is logged only once, by the same content-based key used for insights.",
       "updated_at": null,
       "verification": {
         "state": "in_progress",
-        "criteria_passed": 0,
+        "criteria_passed": 3,
         "criteria_total": 3,
         "verified_at": null,
         "commit_sha": null,
         "commit_url": null,
         "commit_at": null,
         "points_awarded": null,
-        "outstanding": [
-          "Given audience data, when analyzed, then the system provides insights.",
-          "Given incorrect insights, when reviewed, then they are flagged for correction.",
-          "Trust: All analysis results are logged for review."
-        ]
+        "outstanding": []
       }
     },
     {

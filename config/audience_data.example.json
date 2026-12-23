@@ -1,0 +1,24 @@
+{
+  "is_sample": true,
+  "records": [
+    {
+      "video_title": "SAMPLE: The Five Pillars Explained",
+      "topic": "pillars_of_islam",
+      "views": 1200,
+      "likes": 150,
+      "comments": [
+        "SAMPLE comment: very clear explanation, jazakallah khair",
+        "SAMPLE comment: can you do one on fasting next?"
+      ]
+    },
+    {
+      "video_title": "SAMPLE: Kashmiri Du'a for Travel",
+      "topic": "dua",
+      "views": 430,
+      "likes": 60,
+      "comments": [
+        "SAMPLE comment: this helped me on my trip"
+      ]
+    }
+  ]
+}
