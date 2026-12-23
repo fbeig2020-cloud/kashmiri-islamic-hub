@@ -395,7 +395,7 @@
         "tests/test_analytics_gemini_analyzer.py",
         "tests/test_script_analytics.py"
       ],
-      "notes": "Tested only with SAMPLE audience data (config/audience_data.example.json and hand-built test records); no real YouTube audience data is read yet. The practice analyzer is a stub (total views by topic, no AI call). A real analyzer (GeminiAnalyzer, model gemini-3.5-flash-lite) exists and refuses to send anything not marked SAMPLE, since it runs on the free tier; it has never actually been called (all tests use a fake transport/client). An identical repeat analysis failure (same analyzer, model and data) is logged only once, by the same content-based key used for insights.",
+      "notes": "Tested only with SAMPLE audience data (config/audience_data.example.json and hand-built test records); no real YouTube audience data is read yet. The practice analyzer is a stub (total views by topic, no AI call). A real analyzer (GeminiAnalyzer, model gemini-3.5-flash-lite) exists and refuses to send anything not marked SAMPLE, since it runs on the free tier; automated tests still use a fake transport/client, but a real 'analyze --real' run against the live Gemini API on the SAMPLE file was also done by hand, returning two needs_review insights (data/audience_insight_log.jsonl), and a real content manager then reviewed one of them as needs_correction with a note (data/audience_insight_review_log.jsonl). An identical repeat analysis failure (same analyzer, model and data) is logged only once, by the same content-based key used for insights.",
       "updated_at": null,
       "verification": {
         "state": "in_progress",

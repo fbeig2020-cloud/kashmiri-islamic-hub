@@ -57,14 +57,19 @@
       "evidence": "tests/test_analytics_gemini_analyzer.py"
     },
     {
-      "dimension": "unknowns",
-      "value": "GeminiAnalyzer has never been run against the real Gemini API in this story; every test for it uses a scripted fake client or fake transport, so its behaviour against Gemini's real current response shapes, quotas and latency is unverified.",
-      "evidence": "tests/test_analytics_gemini_analyzer.py"
+      "dimension": "systems",
+      "value": "A real run of \"analyze --real\" against the live Gemini API, on config/audience_data.example.json (SAMPLE data), returned two insights - one for topic pillars_of_islam, one for topic dua - both logged with status needs_review and model gemini-3.5-flash-lite; neither was ever auto-approved.",
+      "evidence": "data/audience_insight_log.jsonl"
+    },
+    {
+      "dimension": "systems",
+      "value": "A real content manager then ran \"review\" on the dua insight with --decision needs_correction and a note (\"Too big a claim from only one comment\"); the CLI printed \"Review recorded\" and the decision was saved to the separate review log, keyed to that insight.",
+      "evidence": "data/audience_insight_review_log.jsonl"
     },
     {
       "dimension": "unknowns",
-      "value": "gemini-2.5-flash was deprecated during this story and the default model was switched to gemini-3.5-flash-lite on Google's own recommendation; the request/response shape was kept the same by inspection, not by a real call, since the free tier must never be sent non-SAMPLE data and no SAMPLE call was made either.",
-      "evidence": "src/analytics/gemini_analyzer.py"
+      "value": "gemini-2.5-flash was deprecated during this story and the default model was switched to gemini-3.5-flash-lite on Google's own recommendation; the request/response shape was kept the same by inspection and then confirmed by one real SAMPLE-data call, which returned a normal two-insight reply.",
+      "evidence": "data/audience_insight_log.jsonl"
     }
   ],
   "decisions": [
@@ -98,8 +103,12 @@
       "evidence": "tests/test_analytics_gemini_analyzer.py"
     },
     {
-      "statement": "GeminiAnalyzer has never actually called the real Gemini API; all its tests use a fake client or fake HTTP transport, so real-world response shape, latency, and quota behaviour remain unverified.",
-      "evidence": "tests/test_analytics_gemini_client.py"
+      "statement": "GeminiAnalyzer has been called against the real Gemini API exactly once, by hand, on SAMPLE data; automated tests still use a fake client or fake HTTP transport, so repeat real-world behaviour (latency, quota limits over many calls, other response shapes) remains otherwise unverified.",
+      "evidence": "data/audience_insight_log.jsonl"
+    },
+    {
+      "statement": "Only one of the two real insights has been reviewed so far (marked needs_correction); the pillars_of_islam insight from that same real run is still awaiting review.",
+      "evidence": "data/audience_insight_log.jsonl"
     }
   ],
   "demonstrationEvidence": [
@@ -110,7 +119,9 @@
     { "kind": "test", "ref": "tests/test_analytics_gemini_client.py" },
     { "kind": "test", "ref": "tests/test_analytics_gemini_analyzer.py" },
     { "kind": "test", "ref": "tests/test_script_analytics.py" },
-    { "kind": "manual", "ref": "py -3 scripts/analytics.py analyze config/audience_data.example.json (no flags), printed [PRACTICE analyzer / SAMPLE data] and one insight, key ec7ec0cef68057692e1dae50c6b01dda1db2b781458f20b7d2020cd53f8d6ed9" }
+    { "kind": "manual", "ref": "py -3 scripts/analytics.py analyze config/audience_data.example.json (no flags), printed [PRACTICE analyzer / SAMPLE data] and one insight, key ec7ec0cef68057692e1dae50c6b01dda1db2b781458f20b7d2020cd53f8d6ed9" },
+    { "kind": "manual", "ref": "py -3 scripts/analytics.py analyze config/audience_data.example.json --real against the real Gemini API: two needs_review insights logged (data/audience_insight_log.jsonl, model gemini-3.5-flash-lite)" },
+    { "kind": "manual", "ref": "py -3 scripts/analytics.py review <dua insight key> --reviewer Farha --decision needs_correction --note \"Too big a claim from only one comment\": printed \"Review recorded\" (data/audience_insight_review_log.jsonl)" }
   ],
   "measurementEvents": []
 }
