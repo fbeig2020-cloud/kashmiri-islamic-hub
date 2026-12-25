@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "projectId": "79a40256-4202-4f94-ab78-756a4cff08e4",
+  "storyId": "STORY-009",
+  "projectTruthBaseRevision": 1,
+  "observedAt": "2026-12-25T03:42:36.000Z",
+  "sourceCommitSha": "75dedbf9aa7427bf951fbf8da7c52eb7580bcea7",
+  "factProposals": [
+    {
+      "dimension": "data",
+      "value": "Video performance monitoring only ever reads SAMPLE data from a local JSON file (e.g. config/video_performance.example.json); no real YouTube numbers are read by this story.",
+      "evidence": "src/analytics/performance_loader.py; src/analytics/performance_gemini_explainer.py (GeminiExplainer.explain refuses when is_sample is False); tests/test_script_performance.py::test_monitor_real_refuses_non_sample_data_per_row_but_keeps_numbers"
+    },
+    {
+      "dimension": "ai_opportunities",
+      "value": "The AI commentary layer (GeminiExplainer) can state a wrong derived number (e.g. a self-calculated percentage) and imprecise wording (e.g. 'previous upload' when the data is really just two point-in-time counts) in the same sentence; the automatic checker catches the wrong number but not the imprecise wording.",
+      "evidence": "data/video_performance_explanation_log.jsonl entry for 'SAMPLE: The Five Pillars Explained' (statement: \"...33.3% increase in views compared to the previous upload...\", status: suspect, reasons: [\"mentions number(s) 33.3 that do not match this video's data\"])"
+    },
+    {
+      "dimension": "constraints",
+      "value": "The explanation checker (src/analytics/performance_explanation_checker.py) only recognizes numbers written in digits (regex \\d+(\\.\\d+)?). A wrong number written out in words (e.g. 'four thousand views' instead of the real 430) is not detected and the row is still marked needs_review, not suspect.",
+      "evidence": "manually verified: check_explanation() on a statement with only word-form numbers ('sixty likes on four thousand views' against a record with likes=60, views=430) returned status=needs_review with no reasons, even though the stated view count does not match the record"
+    },
+    {
+      "dimension": "approval_points",
+      "value": "Every AI-produced explanation ends in status needs_review or suspect, never approved; a content manager must review it via src.analytics.performance_review.review_row before it is treated as correct.",
+      "evidence": "src/analytics/performance_explainer.py (ExplanationStatus has only NEEDS_REVIEW and SUSPECT); src/analytics/performance_review.py; tests/test_analytics_performance_review.py"
+    }
+  ],
+  "decisions": [
+    {
+      "statement": "Gemini is called with thinkingConfig.thinkingLevel=\"low\" for this story's explainer only, and a response that fails to parse is retried up to 2 extra times before being logged as a failure.",
+      "rationale": "A real run previously failed for one video ('Ramadan Reminders') with a truncated reply; Gemini 3 models can spend their whole output budget on internal 'thinking' and leave nothing to write the actual answer. Limiting thinkingLevel and retrying a handful of times fixed it without changing how STORY-008's GeminiAnalyzer calls Gemini (it never sets thinking_level).",
+      "evidence": "src/analytics/gemini_client.py (thinking_level parameter, default None); src/analytics/performance_gemini_explainer.py (DEFAULT_THINKING_LEVEL, MAX_EXTRA_PARSE_RETRIES); tests/test_analytics_gemini_client.py::test_without_thinking_level_the_request_body_is_unchanged"
+    },
+    {
+      "statement": "Metric numbers are always calculated by plain Python code (src/analytics/performance_model.py), never by the AI; the AI layer only comments on numbers it is handed.",
+      "rationale": "Keeps the one correctness guarantee this story promises (the numbers a content manager reviews are deterministic and reproducible) independent of anything an AI model might get wrong or phrase imprecisely.",
+      "evidence": "src/analytics/performance_model.py (compute_metrics); src/analytics/performance_gemini_explainer.py prompt text (\"The numbers below were computed by other code, NOT by you\")"
+    }
+  ],
+  "limitations": [
+    {
+      "statement": "Only sample data has been monitored end-to-end, including with the real Gemini explainer. No real YouTube video numbers have been read or processed by this story.",
+      "evidence": "config/video_performance.example.json is the only data file used in manual runs and in all automated tests; src/analytics/performance_gemini_explainer.py refuses non-sample data outright"
+    },
+    {
+      "statement": "A wrong number stated in words rather than digits is not caught by the automatic checker, only a wrong number stated in digits is. Wording that is imprecise but not strictly a wrong number (e.g. 'previous upload') is not caught either way.",
+      "evidence": "manually verified against src/analytics/performance_explanation_checker.py's check_explanation(), as described in factProposals above; this is why human review (src/analytics/performance_review.py) is still required for every AI comment, not an optional safety net"
+    }
+  ],
+  "demonstrationEvidence": [
+    {
+      "kind": "test",
+      "ref": "tests/test_script_performance.py"
+    },
+    {
+      "kind": "test",
+      "ref": "tests/test_analytics_performance_monitor.py"
+    },
+    {
+      "kind": "test",
+      "ref": "tests/test_analytics_performance_review.py"
+    },
+    {
+      "kind": "test",
+      "ref": "tests/test_analytics_performance_gemini_explainer.py"
+    },
+    {
+      "kind": "test",
+      "ref": "tests/test_analytics_gemini_client.py"
+    }
+  ],
+  "measurementEvents": []
+}
