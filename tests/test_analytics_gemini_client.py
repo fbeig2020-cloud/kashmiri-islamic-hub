@@ -138,6 +138,51 @@ class TestGeminiClient(unittest.TestCase):
             client.generate_text("prompt")
         self.assertEqual(len(transport.calls), 0)
 
+    def test_without_thinking_level_the_request_body_is_unchanged(self):
+        """STORY-008 never sets thinking_level, so it must keep getting
+        exactly the request body it always has - no generationConfig at
+        all."""
+        transport = FakeTransport([(200, ok_body("hello"))])
+        client = self._client(transport)  # thinking_level not passed -> default None
+
+        client.generate_text("prompt")
+
+        body = transport.calls[0]["body"]
+        self.assertEqual(body, {"contents": [{"parts": [{"text": "prompt"}]}]})
+        self.assertNotIn("generationConfig", body)
+
+    def test_thinking_level_is_opt_in_and_adds_generation_config(self):
+        transport = FakeTransport([(200, ok_body("hello"))])
+        client = GeminiClient(
+            model="gemini-3.5-flash-lite", transport=transport, timeout=1,
+            api_key_path=self.key_path, thinking_level="low")
+
+        client.generate_text("prompt")
+
+        body = transport.calls[0]["body"]
+        self.assertEqual(body["generationConfig"], {"thinkingConfig": {"thinkingLevel": "low"}})
+
+    def test_generate_text_with_finish_reason_returns_both(self):
+        body_with_reason = json.dumps({
+            "candidates": [{"content": {"parts": [{"text": "hello"}]}, "finishReason": "STOP"}],
+        })
+        transport = FakeTransport([(200, body_with_reason)])
+        client = self._client(transport)
+
+        text, finish_reason = client.generate_text_with_finish_reason("prompt")
+
+        self.assertEqual(text, "hello")
+        self.assertEqual(finish_reason, "STOP")
+
+    def test_malformed_response_shape_mentions_finish_reason_when_present(self):
+        body = json.dumps({"candidates": [{"finishReason": "MAX_TOKENS"}]})
+        transport = FakeTransport([(200, body)])
+        client = self._client(transport)
+
+        with self.assertRaises(GeminiRequestError) as ctx:
+            client.generate_text("prompt")
+        self.assertIn("MAX_TOKENS", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

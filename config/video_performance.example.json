@@ -1,0 +1,47 @@
+{
+  "is_sample": true,
+  "records": [
+    {
+      "video_title": "SAMPLE: The Five Pillars Explained",
+      "views": 1200,
+      "previous_views": 900,
+      "likes": 150,
+      "comments": 12
+    },
+    {
+      "video_title": "SAMPLE: Kashmiri Du'a for Travel",
+      "views": 430,
+      "previous_views": 430,
+      "likes": 60,
+      "comments": 3
+    },
+    {
+      "video_title": "SAMPLE: Friday Khutbah Highlights",
+      "views": 2100,
+      "previous_views": 1500,
+      "likes": 300,
+      "comments": 28
+    },
+    {
+      "video_title": "SAMPLE: Fasting for Beginners",
+      "views": 0,
+      "previous_views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_title": "SAMPLE (bad row): Zakat Basics",
+      "views": 500,
+      "previous_views": 500,
+      "likes": 800,
+      "comments": 5
+    },
+    {
+      "video_title": "SAMPLE (bad row): Ramadan Reminders",
+      "views": 300,
+      "previous_views": 300,
+      "likes": -10,
+      "comments": 7
+    }
+  ]
+}

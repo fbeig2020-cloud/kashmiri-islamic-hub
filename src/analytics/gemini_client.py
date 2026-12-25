@@ -90,25 +90,55 @@ class GeminiClient:
     """Calls one Gemini model's generateContent endpoint, with a timeout
     and capped retries. The API key is read once per call and sent only
     in the x-goog-api-key header; it is never placed in the URL and this
-    client never prints or logs it."""
+    client never prints or logs it.
+
+    thinking_level is OPTIONAL and defaults to None, which sends no
+    generationConfig at all - the exact request this client has always
+    sent. Passing it (e.g. "low") adds generationConfig.thinkingConfig.
+    thinkingLevel to the request; this is the field name Gemini 3 models
+    (our model, gemini-3.5-flash-lite, is one) use to limit how much of
+    the output budget the model spends on invisible "thinking" before
+    writing its actual reply - see
+    https://ai.google.dev/gemini-api/docs/thinking (older Gemini 2.5
+    models use a different field, thinkingBudget, in token counts; that
+    is not what this is). A caller that never sets thinking_level gets
+    byte-for-byte the same request body as before this was added."""
 
     def __init__(self, model: str, transport: GeminiTransport = None,
                  timeout: float = DEFAULT_TIMEOUT_SECONDS, max_tries: int = MAX_TRIES,
-                 api_key_path=API_KEY_PATH):
+                 api_key_path=API_KEY_PATH, thinking_level: str = None):
         self.model = model
         self.transport = transport or UrllibHttpTransport()
         self.timeout = timeout
         self.max_tries = max_tries
         self.api_key_path = api_key_path
+        self.thinking_level = thinking_level
 
     def generate_text(self, prompt: str) -> str:
         """Send prompt as the sole content part. Returns the model's text
         reply. Raises GeminiKeyError if the key cannot be read, or
         GeminiRequestError if every attempt failed."""
+        return _extract_text(self._generate(prompt))
+
+    def generate_text_with_finish_reason(self, prompt: str):
+        """Same as generate_text(), but also returns Gemini's own
+        finishReason for this reply (e.g. "STOP", "MAX_TOKENS"), or None
+        if the response did not carry one - so a caller whose own,
+        further parsing of the text fails can still say *why* Gemini
+        stopped, not just that parsing broke. Returns (text, finish_reason)."""
+        raw = self._generate(prompt)
+        return _extract_text(raw), _finish_reason(raw)
+
+    def _generate(self, prompt: str) -> str:
+        """Does the actual HTTP call with its timeout and capped
+        retries. Returns the raw response body text on a 200; raises
+        GeminiKeyError / GeminiRequestError otherwise."""
         api_key = read_api_key(self.api_key_path)
         url = f"{API_BASE_URL}/{self.model}:generateContent"
         headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
         body = {"contents": [{"parts": [{"text": prompt}]}]}
+        if self.thinking_level is not None:
+            body["generationConfig"] = {"thinkingConfig": {"thinkingLevel": self.thinking_level}}
 
         last_error = None
         for attempt in range(1, self.max_tries + 1):
@@ -119,7 +149,7 @@ class GeminiClient:
                 continue  # always retryable, up to max_tries
 
             if status == 200:
-                return _extract_text(text)
+                return text
 
             if status not in _RETRYABLE_STATUS_CODES:
                 raise GeminiRequestError(f"Gemini request failed with HTTP {status}: {_short(text)}")
@@ -134,10 +164,23 @@ def _short(text: str, limit: int = 300) -> str:
     return text if len(text) <= limit else text[:limit] + "..."
 
 
+def _finish_reason(response_text: str):
+    """Gemini's own finishReason for the first candidate, or None if the
+    response did not have one (e.g. it was not shaped as expected)."""
+    try:
+        data = json.loads(response_text)
+        return data["candidates"][0].get("finishReason")
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
 def _extract_text(response_text: str) -> str:
     try:
         data = json.loads(response_text)
         return data["candidates"][0]["content"]["parts"][0]["text"]
     except (ValueError, KeyError, IndexError, TypeError) as err:
+        finish_reason = _finish_reason(response_text)
+        reason_note = f" (finishReason={finish_reason})" if finish_reason else ""
         raise GeminiRequestError(
-            f"Gemini response did not have the expected shape: {err}: {_short(response_text)}") from err
+            f"Gemini response did not have the expected shape{reason_note}: "
+            f"{err}: {_short(response_text)}") from err

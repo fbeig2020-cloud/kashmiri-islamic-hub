@@ -3,13 +3,13 @@
   "project": "Kashmiri Islamic Hub",
   "totals": {
     "stories_total": 14,
-    "stories_verified": 4,
+    "stories_verified": 10,
     "stories_submitted": 0,
-    "stories_in_progress": 10,
+    "stories_in_progress": 4,
     "stories_not_started": 0,
     "criteria_total": 44,
-    "criteria_passed": 11,
-    "points_awarded": 228
+    "criteria_passed": 29,
+    "points_awarded": 570
   },
   "stories": [
     {
@@ -192,12 +192,12 @@
       "updated_at": null,
       "verification": {
         "state": "verified",
-        "criteria_passed": 0,
+        "criteria_passed": 3,
         "criteria_total": 3,
         "verified_at": "2026-11-26T01:49:44.322Z",
         "commit_sha": "d27963874555ec190c15ff9df40bec1d574a4fb7",
         "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/d27963874555ec190c15ff9df40bec1d574a4fb7",
-        "commit_at": null,
+        "commit_at": "2026-11-26T01:44:24Z",
         "points_awarded": 57,
         "outstanding": []
       }
@@ -225,19 +225,15 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "in_progress",
-        "criteria_passed": 0,
+        "state": "verified",
+        "criteria_passed": 3,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
-        "commit_at": null,
-        "points_awarded": null,
-        "outstanding": [
-          "Given a script, when processed, then the system produces educational content.",
-          "Given incorrect content, when reviewed, then it is flagged for correction.",
-          "Trust: All produced content is logged for review."
-        ]
+        "verified_at": "2026-12-06T21:43:58.100Z",
+        "commit_sha": "ab468cb4d448bea806768a1489b0b4304723b3cf",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/ab468cb4d448bea806768a1489b0b4304723b3cf",
+        "commit_at": "2026-12-06T21:41:55Z",
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -263,19 +259,15 @@
       "notes": "Not AI: subtitle timing uses ffmpeg pause detection and the human's own English script. It does not understand Kashmiri or translate. REQ-004 'using AI' is not met yet. Box 1 was tested with one practice video (black screen plus recorded voice) using --min-silence 1.0.",
       "updated_at": null,
       "verification": {
-        "state": "in_progress",
-        "criteria_passed": 0,
+        "state": "verified",
+        "criteria_passed": 3,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
-        "commit_at": null,
-        "points_awarded": null,
-        "outstanding": [
-          "Given a video, when processed, then the system generates subtitles.",
-          "Given incorrect subtitles, when reviewed, then they are flagged for correction.",
-          "Trust: All subtitles are logged for review."
-        ]
+        "verified_at": "2026-12-09T04:37:41.483Z",
+        "commit_sha": "a40498e5ed13d780c48188e424f819a3fec9875f",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/a40498e5ed13d780c48188e424f819a3fec9875f",
+        "commit_at": "2026-12-09T04:37:21Z",
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -301,19 +293,15 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "in_progress",
-        "criteria_passed": 0,
+        "state": "verified",
+        "criteria_passed": 3,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
-        "commit_at": null,
-        "points_awarded": null,
-        "outstanding": [
-          "Given a video, when processed, then the system generates a thumbnail.",
-          "Given an inappropriate thumbnail, when reviewed, then it is flagged for redesign.",
-          "Trust: All thumbnails are logged for review."
-        ]
+        "verified_at": "2026-12-10T23:21:36.653Z",
+        "commit_sha": "234cbc1c888cb29692a04b7647586e5391f8e398",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/234cbc1c888cb29692a04b7647586e5391f8e398",
+        "commit_at": "2026-12-10T23:21:17Z",
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -339,19 +327,15 @@
       "notes": null,
       "updated_at": null,
       "verification": {
-        "state": "in_progress",
-        "criteria_passed": 0,
+        "state": "verified",
+        "criteria_passed": 3,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
-        "commit_at": null,
-        "points_awarded": null,
-        "outstanding": [
-          "Given a completed video, when ready, then it is uploaded to YouTube.",
-          "Given a failed upload, when retried, then it succeeds or logs an error.",
-          "Trust: All uploads are logged with status."
-        ]
+        "verified_at": "2026-12-22T22:48:10.708Z",
+        "commit_sha": "7833d0d80ef36803bac029ea3cb0d072fd37869c",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/7833d0d80ef36803bac029ea3cb0d072fd37869c",
+        "commit_at": "2026-12-14T00:02:03Z",
+        "points_awarded": 57,
+        "outstanding": []
       }
     },
     {
@@ -398,14 +382,14 @@
       "notes": "Tested only with SAMPLE audience data (config/audience_data.example.json and hand-built test records); no real YouTube audience data is read yet. The practice analyzer is a stub (total views by topic, no AI call). A real analyzer (GeminiAnalyzer, model gemini-3.5-flash-lite) exists and refuses to send anything not marked SAMPLE, since it runs on the free tier; automated tests still use a fake transport/client, but a real 'analyze --real' run against the live Gemini API on the SAMPLE file was also done by hand, returning two needs_review insights (data/audience_insight_log.jsonl), and a real content manager then reviewed one of them as needs_correction with a note (data/audience_insight_review_log.jsonl). An identical repeat analysis failure (same analyzer, model and data) is logged only once, by the same content-based key used for insights.",
       "updated_at": null,
       "verification": {
-        "state": "in_progress",
-        "criteria_passed": 3,
+        "state": "verified",
+        "criteria_passed": 0,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
+        "verified_at": "2026-12-23T03:43:49.027Z",
+        "commit_sha": "075746b94c5f20ad99973971752f686195e283de",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/075746b94c5f20ad99973971752f686195e283de",
         "commit_at": null,
-        "points_awarded": null,
+        "points_awarded": 57,
         "outstanding": []
       }
     },
@@ -416,19 +400,48 @@
       "criteria": [
         {
           "text": "Given video data, when monitored, then the system provides performance metrics.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Given incorrect metrics, when reviewed, then they are flagged for correction.",
-          "passed": false
+          "passed": true
         },
         {
           "text": "Trust: All performance data is logged for review.",
-          "passed": false
+          "passed": true
         }
       ],
-      "files_touched": [],
-      "tests_added": [],
+      "files_touched": [
+        "config/video_performance.example.json",
+        "scripts/performance.py",
+        "src/analytics/performance_model.py",
+        "src/analytics/performance_loader.py",
+        "src/analytics/performance_checker.py",
+        "src/analytics/performance_log.py",
+        "src/analytics/performance_monitor.py",
+        "src/analytics/performance_review.py",
+        "src/analytics/performance_explainer.py",
+        "src/analytics/performance_explanation_checker.py",
+        "src/analytics/performance_explanation_log.py",
+        "src/analytics/performance_explanation_runner.py",
+        "src/analytics/performance_gemini_explainer.py",
+        "src/analytics/gemini_client.py"
+      ],
+      "tests_added": [
+        "tests/test_analytics_performance_model.py",
+        "tests/test_analytics_performance_loader.py",
+        "tests/test_analytics_performance_checker.py",
+        "tests/test_analytics_performance_log.py",
+        "tests/test_analytics_performance_monitor.py",
+        "tests/test_analytics_performance_review.py",
+        "tests/test_script_performance.py",
+        "tests/test_analytics_performance_explainer.py",
+        "tests/test_analytics_performance_explanation_checker.py",
+        "tests/test_analytics_performance_explanation_log.py",
+        "tests/test_analytics_performance_explanation_runner.py",
+        "tests/test_analytics_performance_gemini_explainer.py",
+        "tests/test_analytics_gemini_client.py"
+      ],
       "notes": null,
       "updated_at": null,
       "verification": {
@@ -596,19 +609,15 @@
       "notes": "Publishing is a local record only; YouTube is STORY-007. The audit log is a JSON-lines file. Content managers are names on a list in a git-ignored file, not a login. A non-manager can approve, but that script cannot be published. The script maker is a stub, not real AI.",
       "updated_at": null,
       "verification": {
-        "state": "in_progress",
-        "criteria_passed": 0,
+        "state": "verified",
+        "criteria_passed": 3,
         "criteria_total": 3,
-        "verified_at": null,
-        "commit_sha": null,
-        "commit_url": null,
-        "commit_at": null,
-        "points_awarded": null,
-        "outstanding": [
-          "Given a new video script is generated, When it is flagged for review, Then it must be approved by a content manager before publication.",
-          "Given a video script is approved, When it is published, Then an entry is created in the audit log with the approval details.",
-          "Trust: Given a video script is flagged, When it is approved or rejected, Then the action is recorded in the audit trail."
-        ]
+        "verified_at": "2026-11-29T16:15:10.047Z",
+        "commit_sha": "ca6e0d39686f04c531530662ba5484f73ce5836d",
+        "commit_url": "https://github.com/fbeig2020-cloud/kashmiri-islamic-hub/commit/ca6e0d39686f04c531530662ba5484f73ce5836d",
+        "commit_at": "2026-11-29T15:03:21Z",
+        "points_awarded": 57,
+        "outstanding": []
       }
     }
   ]
