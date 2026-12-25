@@ -13,8 +13,8 @@
     },
     {
       "dimension": "ai_opportunities",
-      "value": "The AI commentary layer (GeminiExplainer) can state a wrong derived number (e.g. a self-calculated percentage) and imprecise wording (e.g. 'previous upload' when the data is really just two point-in-time counts) in the same sentence; the automatic checker catches the wrong number but not the imprecise wording.",
-      "evidence": "data/video_performance_explanation_log.jsonl entry for 'SAMPLE: The Five Pillars Explained' (statement: \"...33.3% increase in views compared to the previous upload...\", status: suspect, reasons: [\"mentions number(s) 33.3 that do not match this video's data\"])"
+      "value": "The AI commentary layer (GeminiExplainer) is instructed never to calculate a number itself, but it can still do so (e.g. deriving a 33.3% figure from 900->1,200 views itself, which is mathematically correct) and can also use imprecise wording (e.g. 'previous upload', when the data is really just two point-in-time counts, not an upload history). The automatic checker flags a self-calculated number as suspect because it does not literally appear among the record's own values, regardless of whether the arithmetic behind it is correct; it does not catch imprecise wording at all.",
+      "evidence": "data/video_performance_explanation_log.jsonl entry for 'SAMPLE: The Five Pillars Explained' (statement: \"...33.3% increase in views compared to the previous upload...\", status: suspect, reasons: [\"mentions number(s) 33.3 that do not match this video's data\"]) - 33.3% is arithmetically correct for views going from 900 to 1200, but the AI was not supposed to calculate it at all; 'previous upload' is the actually inaccurate wording in that sentence, and it was not flagged"
     },
     {
       "dimension": "constraints",
@@ -45,7 +45,7 @@
       "evidence": "config/video_performance.example.json is the only data file used in manual runs and in all automated tests; src/analytics/performance_gemini_explainer.py refuses non-sample data outright"
     },
     {
-      "statement": "A wrong number stated in words rather than digits is not caught by the automatic checker, only a wrong number stated in digits is. Wording that is imprecise but not strictly a wrong number (e.g. 'previous upload') is not caught either way.",
+      "statement": "A wrong number stated in words rather than digits is not caught by the automatic checker, only a wrong number stated in digits is. Separately, inaccurate wording that is not itself a number (e.g. calling two point-in-time counts a comparison to the 'previous upload') is not caught at all, even when the number right next to it is flagged for an unrelated reason.",
       "evidence": "manually verified against src/analytics/performance_explanation_checker.py's check_explanation(), as described in factProposals above; this is why human review (src/analytics/performance_review.py) is still required for every AI comment, not an optional safety net"
     }
   ],
